@@ -460,6 +460,11 @@ public sealed class OpenCodeApprovals : BackgroundService
             var password = Str(r, "password");
             if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(password)) return null;
             var address = url.TrimEnd('/');
+            // OpenCode may advertise its wildcard IPv4 listener when remote access is enabled.
+            // Connect to that same local port via loopback; never send credentials to a wildcard or remote host.
+            if (Uri.TryCreate(address, UriKind.Absolute, out var serviceUri)
+                && serviceUri.Scheme == Uri.UriSchemeHttp && serviceUri.Host == "0.0.0.0")
+                address = new UriBuilder(serviceUri) { Host = "127.0.0.1" }.Uri.AbsoluteUri.TrimEnd('/');
             if (!IsLoopbackService(address)) return null; // the Basic header goes to OpenCode's own service only
             return new ServiceInfo(address, password, Str(r, "version") ?? "");
         }
