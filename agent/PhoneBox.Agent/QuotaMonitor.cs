@@ -310,7 +310,7 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
     internal IReadOnlyList<QuotaProvider> Snapshot(long now)
     {
         var external = _external;
-        var core = new[] { "claude", "codex", "antigravity", "grok", "ollama", "vibe" }
+        var core = new[] { "claude", "codex", "antigravity", "grok", "ollama", "vibe", "opencode" }
             .Select(id => id switch
             {
                 "codex" => CodexSnapshot(now, external.FirstOrDefault(p => p.Id == id)),
@@ -319,12 +319,13 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
                 // the same rule as Grok: a purchased-only reading (a balance, no limits) is a good reading
                 "ollama" => GrokSelect(_ollama, external.FirstOrDefault(p => p.Id == id), now),
                 "vibe" => GrokSelect(_vibe, external.FirstOrDefault(p => p.Id == id), now),
+                "opencode" => CodexBar.Select(_openCodeGo, external.FirstOrDefault(p => p.Id == id), now),
                 "antigravity" => AntigravitySelect(_antigravity, external.FirstOrDefault(p => p.Id == id), now),
                 _ => CodexBar.Select(null, external.FirstOrDefault(p => p.Id == id), now),
             })
             .OfType<QuotaProvider>();
         var extra = external
-            .Where(p => p.Id is not ("claude" or "codex" or "antigravity" or "grok" or "ollama" or "vibe"))
+            .Where(p => p.Id is not ("claude" or "codex" or "antigravity" or "grok" or "ollama" or "vibe" or "opencode"))
             .Select(p => CodexBar.Select(null, p, now))
             .OfType<QuotaProvider>();
         return core.Concat(_extraClaudeView).Concat(extra).Select(p => Rolled(p, now)).ToList();
@@ -376,7 +377,7 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
     /// </summary>
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        await Task.WhenAll(RunUsageLoopAsync(ct), RunOverviewLoopAsync(ct), RunCodexLiveLoopAsync(ct));
+        await Task.WhenAll(RunUsageLoopAsync(ct), RunOverviewLoopAsync(ct), RunCodexLiveLoopAsync(ct), RunOpenCodeGoLoopAsync(ct));
     }
 
     private async Task RunCodexLiveLoopAsync(CancellationToken ct)

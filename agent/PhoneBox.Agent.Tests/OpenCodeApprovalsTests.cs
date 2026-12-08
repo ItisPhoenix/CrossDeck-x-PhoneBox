@@ -596,6 +596,13 @@ public sealed class OpenCodeApprovalsTests : IDisposable
         Assert.NotNull(OpenCodeApprovals.ReadService(write("""{"url":"http://127.0.0.1:28894","password":"pw"}""")));
         Assert.NotNull(OpenCodeApprovals.ReadService(write("""{"url":"http://localhost:28894/","password":"pw"}""")));
         Assert.NotNull(OpenCodeApprovals.ReadService(write("""{"url":"http://[::1]:28894","password":"pw"}""")));
+        var wildcard = OpenCodeApprovals.ReadService(write("""{"url":"http://0.0.0.0:28894/","password":"pw"}"""));
+        Assert.NotNull(wildcard);
+        Assert.Equal("http://127.0.0.1:28894", wildcard!.Url);
+        Assert.Equal("pw", wildcard.Password);
+        Assert.False(OpenCodeApprovals.IsLoopbackService("http://0.0.0.0:28894"));
+        Assert.Null(OpenCodeApprovals.ReadService(write("""{"url":"https://0.0.0.0:28894","password":"pw"}""")));
+        Assert.Null(OpenCodeApprovals.ReadService(write("""{"url":"http://0.0.0.0.example.com:28894","password":"pw"}""")));
         Assert.Null(OpenCodeApprovals.ReadService(write("""{"url":"http://192.168.1.20:28894","password":"pw"}""")));  // another machine
         Assert.Null(OpenCodeApprovals.ReadService(write("""{"url":"http://10.0.0.5:28894","password":"pw"}""")));      // another network
         Assert.Null(OpenCodeApprovals.ReadService(write("""{"url":"https://127.0.0.1:28894","password":"pw"}""")));    // not the plain local service

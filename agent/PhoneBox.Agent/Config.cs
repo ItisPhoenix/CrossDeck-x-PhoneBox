@@ -247,6 +247,8 @@ public sealed class AgentConfig
     /// </summary>
     public bool ShowVibeQuota() => ShowProviderQuota("vibe");
 
+    public bool ShowOpenCodeQuota() => ShowProviderQuota("opencode");
+
     private bool ShowProviderQuota(string id) => Widgets(enabledPagesOnly: true)
         .Any(w => w.Type switch
         {
