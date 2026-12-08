@@ -1,18 +1,24 @@
-# Charlie Buddy widget — planned
+# Charlie Buddy head widget
 
-Replace or extend PhoneBox's existing Pet widget with an optional Charlie Buddy character, retaining the original slime. Actual Charlie Buddy source has a local 3D GLB character (about 3.2 MB), face presets, calibrated controls and accessories. Do not publish the character assets or private project code in this public fork without a separate owner decision about distribution.
+## Implemented and physically verified — 2026-12-08
 
-## V1: local character skin
-Keep the existing pet mood engine, visibility/pause rules, reduced-motion handling, touch response, quota/session/system signals and optional sound. Add a Charlie Buddy presentation option. Use a locally installed, versioned, bounded-size asset bundle and a lightweight animated representation suitable for older Android WebViews; avoid a full 3D engine by default. A genuine 3D rendering mode can be optional after profiling. Fall back to the original pet if assets are absent or invalid.
+The existing Pet slot on Home Opencode (4×3 cells at x=8, y=3) now renders the original Charlie Buddy 3D head. The local exporter reads the existing GLB, selects original head-weighted triangles, preserves authored materials, facial meshes and morph targets (including sparse accessors), and excludes body/arms/legs/scarf. This is not an image, recreated model or sprite.
 
-## V2: real Charlie connection
-Charlie Buddy remains the existing Windows interface to the Ubuntu Chief. PhoneBox is an additional presentation surface, not a new intelligence or memory system. A local authenticated adapter should provide only explicit read-only state: availability, idle/listening/thinking/working, notifications and completion. Show unavailable on disconnect rather than fabricate activity. Do not expose prompts, credentials, memory, private chat or unrestricted execution to PhoneBox. Voice/chat/actions are later opt-in features, with existing Charlie authorization and no duplicate execution. No new unauthenticated network listeners.
+Evidence: source GLB SHA-256 1d3eb067e38b735060ec910fa07cb4b967e690f54c7c933085d403c9303ee31a; exported head SHA-256 94fa94a00c228f4f1049d185c739b42152d983136ed5f98bffe162d4733cfaf8; 23,924 head triangles, six head primitives, 89 facial nodes, 16 face presets, 825,172-byte GLB. Local Chrome screenshot passed. USB-connected Realme RMX3151 screenshot showed the 3D head with the working expression and "AI working" while the sessions widget reported one working session.
 
-## Acceptance
-- Idle, work, success/failure, sleep, touch, offline and reconnect are distinguishable.
-- No asset, credentials or personal config included in the public fork.
-- Original pet and dashboard remain functional; reduced motion and off-screen pause verified.
-- Real phone performance, CPU/RAM/temperature and compatibility checked before release.
-- Android asset delivery must use a verified supported path or an explicitly signed separate app; never replace upstream APK with an incompatible signature.
+## Local reproduction
+From the integration worktree:
+```powershell
+node scripts/build-charlie-head.cjs 'D:\Charlie-Buddy\app' 'D:\Phone Box\.local-build\charlie-head-local'
+```
+Requires the owner's local Charlie app, its installed Three.js 0.180.0 and esbuild. The exporter produces charlie-head.glb, charlie-head-widget.html and manifest.json outside the repository. The HTML embeds geometry and renderer locally; there is no CDN or separate server. Paste it into a PhoneBox Custom HTML widget, transparent background, in the chosen Pet slot. Back up the existing config first; the original pet is recoverable. Do not commit the generated assets, personal configuration, local screenshots or Charlie's private source. The Three.js dependency is MIT; retain notices when distributing a bundle.
 
-Status: design prepared; Charlie rendering and live adapter not implemented yet.
+## Runtime and limitations
+- Uses PhoneBox's existing sandboxed Custom HTML widget and existing phonebox.on('work'/'state'/'quotas') feed. No Android modification, new listener, new permissions or command execution.
+- Shows original idle/working/happy/alert/concerned expressions from session status, CPU load, quota and touch. Idle blinking uses authored morph targets. Head rotates subtly in 3D.
+- WebGL2 required; visible-only animation (IntersectionObserver plus document visibility), 30 FPS cap, reduced motion, bounded pixel ratio, resource cleanup. Physical rendering verified, but extended thermal/battery and offscreen behavior need profiling.
+- Widget is a local configuration change, not a new signed APK. Existing upstream-signed APK and automatic fork updates stay intact. Bundle is ~1.68 MB; future optimization should split cached local assets from configuration if upstream supports that without relaxing security.
+- The present working indicator represents PhoneBox AI session state, not Charlie Chief's own internal state. No simulated Chief connection, voice or chat.
+
+## Next stage: actual Charlie connection
+Expose an authenticated, read-only local Charlie status adapter only after confirming its existing approved interface. Charlie Buddy remains the Windows interface to the Ubuntu Chief; PhoneBox is another presentation surface, not another agent. Map verified availability, listening, thinking, working and completion into authored face presets. Do not expose private chat, memory, credentials or unrestricted actions. Voice or command execution remains opt-in and routed through existing Charlie authorization. Preserve the original slime option, accessibility and offline fallback in any eventual native implementation.
